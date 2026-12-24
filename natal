@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feliz Natal, Larissa</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Caligrafia romântica, serifa clássica e corpo acolhedor -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --forest-dark: #0D201A;
+      --forest-mid: #112A22;
+      --forest-light: #193C31;
+      --crimson: #8B1E24;
+      --crimson-dark: #6E1419;
+      --crimson-light: #A52A31;
+      --gold: #D4AF37;
+      --gold-light: #E5C158;
+      --gold-pale: #F5E6B3;
+      --parchment: #FAF3E0;
+      --parchment-dark: #EDE0C0;
+      --ink: #2C2117;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at top, #1A3D31 0%, var(--forest-mid) 45%, var(--forest-dark) 100%);
+      color: var(--parchment);
+      font-family: 'Lora', Georgia, serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .font-script {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Neve no fundo */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Luzes de Natal no topo */
+    .lights-strand {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      pointer-events: none;
+      z-index: 20;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 12px;
+      transition: opacity 0.6s ease;
+    }
+
+    .lights-strand.dimmed .bulb {
+      opacity: 0.25;
+      box-shadow: none;
+      animation: none;
+    }
+
+    .wire {
+      position: fixed;
+      top: -12px;
+      left: -5%;
+      width: 110%;
+      height: 28px;
+      border-bottom: 1.5px solid rgba(212, 175, 55, 0.35);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 19;
+    }
+
+    .bulb-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .bulb-wire {
+      width: 1px;
+      background: rgba(212, 175, 55, 0.45);
+    }
+
+    .bulb {
+      width: 9px;
+      height: 13px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      background: #FFE8A3;
+      box-shadow: 0 0 12px 3px rgba(229, 193, 88, 0.85), 0 0 24px 6px rgba(212, 175, 55, 0.45);
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+
+    .bulb.red {
+      background: #E05259;
+      box-shadow: 0 0 12px 3px rgba(224, 82, 89, 0.75), 0 0 22px 5px rgba(139, 30, 36, 0.4);
+    }
+
+    .bulb:nth-child(odd) {
+      animation-delay: 0.8s;
+    }
+
+    @keyframes twinkle {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.55;
+        transform: scale(0.92);
+      }
+    }
+
+    /* Moldura dourada sutil nas quinas */
+    .corner-ornament {
+      position: fixed;
+      width: 64px;
+      height: 64px;
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0.55;
+    }
+
+    /* Envelope Clássico */
+    .envelope-stage {
+      perspective: 1200px;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: min(90vw, 440px);
+      height: min(62vw, 290px);
+      margin: 0 auto;
+      cursor: pointer;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+      filter: drop-shadow(0 25px 45px rgba(0, 0, 0, 0.55));
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-6px) scale(1.015);
+      filter: drop-shadow(0 30px 55px rgba(0, 0, 0, 0.65));
+    }
+
+    .envelope-wrapper.opening {
+      pointer-events: none;
+      transform: translateY(10px) scale(0.98);
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, var(--crimson-dark), #4F0E12);
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      overflow: hidden;
+    }
+
+    /* Interior dourado sutil */
+    .envelope-liner {
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(229, 193, 88, 0.28);
+      border-radius: 6px;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(212, 175, 55, 0.04) 0px,
+        rgba(212, 175, 55, 0.04) 2px,
+        transparent 2px,
+        transparent 10px
+      );
+    }
+
+    /* Mini carta espreitando ao abrir */
+    .envelope-card-peek {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      top: 10%;
+      bottom: 8%;
+      background: var(--parchment);
+      border-radius: 6px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+    }
+
+    .envelope-wrapper.opening .envelope-card-peek {
+      transform: translateY(-58%);
+    }
+
+    /* Abas laterais e inferior do envelope */
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .pocket-left {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(115deg, #7A191F 0%, var(--crimson) 55%);
+      clip-path: polygon(0 0, 52% 52%, 0 100%);
+    }
+
+    .pocket-right {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(-115deg, #7A191F 0%, var(--crimson) 55%);
+      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+    }
+
+    .pocket-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to top, var(--crimson-dark), var(--crimson-light));
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+    }
+
+    /* Aba superior com animação 3D */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      transform-origin: top center;
+      transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flap-shape {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #9C242B 0%, var(--crimson-dark) 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 56%);
+      border-top: 1px solid rgba(229, 193, 88, 0.45);
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.32));
+    }
+
+    .envelope-wrapper.opening .envelope-flap {
+      transform: rotateX(175deg);
+      z-index: 1;
+    }
+
+    /* Selo de cera dourado */
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      z-index: 6;
+      background: radial-gradient(circle at 32% 30%, #F7E19C 0%, var(--gold-light) 35%, var(--gold) 68%, #9C7A1C 100%);
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.45),
+        inset 0 2px 5px rgba(255, 255, 255, 0.6),
+        inset 0 -4px 8px rgba(105, 78, 12, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid rgba(255, 236, 179, 0.55);
+      transition: transform 0.45s ease, opacity 0.45s ease, box-shadow 0.45s ease;
+      animation: sealGlow 3s ease-in-out infinite;
+    }
+
+    .wax-seal::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(112, 82, 12, 0.45);
+    }
+
+    .envelope-wrapper:hover .wax-seal {
+      transform: translate(-50%, -50%) scale(1.07);
+      box-shadow:
+        0 0 22px rgba(229, 193, 88, 0.7),
+        0 8px 20px rgba(0, 0, 0, 0.5),
+        inset 0 2px 5px rgba(255, 255, 255, 0.7);
+    }
+
+    .envelope-wrapper.opening .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.75);
+      animation: none;
+    }
+
+    @keyframes sealGlow {
+      0%, 100% {
+        box-shadow:
+          0 6px 16px rgba(0, 0, 0, 0.45),
+          0 0 12px rgba(229, 193, 88, 0.25),
+          inset 0 2px 5px rgba(255, 255, 255, 0.6);
+      }
+      50% {
+        box-shadow:
+          0 6px 18px rgba(0, 0, 0, 0.45),
+          0 0 26px rgba(229, 193, 88, 0.58),
+          inset 0 2px 5px rgba(255, 255, 255, 0.7);
+      }
+    }
+
+    /* Pergaminho da Carta */
+    .parchment-paper {
+      background:
+        radial-gradient(ellipse at top left, rgba(255, 255, 255, 0.6), transparent 60%),
+        radial-gradient(ellipse at bottom right, rgba(210, 185, 130, 0.28), transparent 65%),
+        var(--parchment);
+      color: var(--ink);
+      border-radius: 14px;
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.55),
+        0 0 0 6px rgba(17, 42, 34, 0.45),
+        0 0 0 7px rgba(212, 175, 55, 0.35),
+        inset 0 0 60px rgba(180, 145, 90, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .parchment-inner-border {
+      border: 1px solid rgba(139, 30, 36, 0.18);
+      border-radius: 10px;
+      position: relative;
+    }
+
+    /* Animação de entrada suave */
+    .fade-in-up {
+      animation: fadeInUp 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(28px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .sparkle-particle {
+      position: fixed;
+      pointer-events: none;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      box-shadow: 0 0 10px 2px rgba(229, 193, 88, 0.9);
+      z-index: 60;
+      animation: sparkleBurst 1.1s ease-out forwards;
+    }
+
+    @keyframes sparkleBurst {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(0.2);
+      }
+    }
+
+    /* Modo de edição */
+    [contenteditable="true"] {
+      outline: 1.5px dashed rgba(139, 30, 36, 0.5);
+      outline-offset: 4px;
+      border-radius: 4px;
+      background: rgba(212, 175, 55, 0.08);
+      transition: background 0.2s ease;
+    }
+
+    [contenteditable="true"]:focus {
+      outline: 1.5px solid var(--crimson);
+      background: rgba(212, 175, 55, 0.15);
+    }
+
+    .hidden-view {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#8B1E24] selection:text-[#FAF3E0]">
+
+  <!-- Canvas de Neve Suave -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Fio e Luzes de Natal no topo -->
+  <div class="wire"></div>
+  <div id="lights-strand" class="lights-strand" aria-hidden="true">
+    <div class="bulb-wrap"><div class="bulb-wire" style="height: 12px;"></div><div class="bulb"></div></div>
+    <div class="bulb-wrap"><div class="bulb-wire" style="height: 18px;"></div><div class="bulb red"></div></div>
+    <div class="bulb-wrap"><div class="bulb-wire" style="height: 14px;"></div><div class="bulb"></div></div>
+    <div class="bulb-wrap"><div class="bulb-wire" style="height: 20px;"></div><div class="bulb"></div></div>
+    <div class="bulb-wrap"><div class="bulb-wire" style="height: 13px;"></div><div class="bulb red"></div></div>
+    <div class="bulb-wrap"><div class="bulb-wire" style="height: 19px;"></div><div class="bulb"></div></div>
+    <div class="bulb-wrap"><div class="bulb-wire" style="height: 15px;"></div><div class="bulb"></div></div>
+    <div class="bulb-wrap"><div class="bulb-wire" style="height: 21px;"></div><div class="bulb red"></div></div>
+    <div class="bulb-wrap"><div class="bulb-wire" style="height: 13px;"></div><div class="bulb"></div></div>
+    <div class="bulb-wrap"><div class="bulb-wire" style="height: 18px;"></div><div class="bulb"></div></div>
+    <div class="bulb-wrap hidden sm:flex"><div class="bulb-wire" style="height: 14px;"></div><div class="bulb red"></div></div>
+    <div class="bulb-wrap hidden sm:flex"><div class="bulb-wire" style="height: 20px;"></div><div class="bulb"></div></div>
+    <div class="bulb-wrap hidden md:flex"><div class="bulb-wire" style="height: 13px;"></div><div class="bulb"></div></div>
+    <div class="bulb-wrap hidden md:flex"><div class="bulb-wire" style="height: 18px;"></div><div class="bulb red"></div></div>
+  </div>
+
+  <!-- Ornamentos Dourados nos Cantos -->
+  <svg class="corner-ornament top-4 left-4 hidden sm:block" viewBox="0 0 64 64" fill="none" stroke="#D4AF37" stroke-width="1.2" aria-hidden="true">
+    <path d="M2 62 V18 C2 9 9 2 18 2 H62"/>
+    <path d="M8 56 V20 C8 13 13 8 20 8 H56" opacity="0.6"/>
+    <circle cx="14" cy="14" r="2.2" fill="#D4AF37"/>
+  </svg>
+  <svg class="corner-ornament top-4 right-4 hidden sm:block" style="transform: scaleX(-1);" viewBox="0 0 64 64" fill="none" stroke="#D4AF37" stroke-width="1.2" aria-hidden="true">
+    <path d="M2 62 V18 C2 9 9 2 18 2 H62"/>
+    <path d="M8 56 V20 C8 13 13 8 20 8 H56" opacity="0.6"/>
+    <circle cx="14" cy="14" r="2.2" fill="#D4AF37"/>
+  </svg>
+  <svg class="corner-ornament bottom-4 left-4 hidden sm:block" style="transform: scaleY(-1);" viewBox="0 0 64 64" fill="none" stroke="#D4AF37" stroke-width="1.2" aria-hidden="true">
+    <path d="M2 62 V18 C2 9 9 2 18 2 H62"/>
+    <path d="M8 56 V20 C8 13 13 8 20 8 H56" opacity="0.6"/>
+    <circle cx="14" cy="14" r="2.2" fill="#D4AF37"/>
+  </svg>
+  <svg class="corner-ornament bottom-4 right-4 hidden sm:block" style="transform: scale(-1, -1);" viewBox="0 0 64 64" fill="none" stroke="#D4AF37" stroke-width="1.2" aria-hidden="true">
+    <path d="M2 62 V18 C2 9 9 2 18 2 H62"/>
+    <path d="M8 56 V20 C8 13 13 8 20 8 H56" opacity="0.6"/>
+    <circle cx="14" cy="14" r="2.2" fill="#D4AF37"/>
+  </svg>
+
+  <!-- Conteúdo Principal -->
+  <main class="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-4 py-20 sm:py-24">
+
+    <!-- TELA 1: ENVELOPE LACRADO -->
+    <section id="envelope-view" class="w-full max-w-2xl flex flex-col items-center text-center transition-all duration-700">
+      <p class="font-serif-display uppercase tracking-[0.28em] text-xs sm:text-sm text-[#E5C158]/90 mb-3">
+        Um presente especial de Natal
+      </p>
+
+      <h1 class="font-script text-5xl sm:text-7xl md:text-[5.25rem] text-[#FAF3E0] drop-shadow-[0_4px_18px_rgba(0,0,0,0.5)] leading-tight mb-4">
+        Feliz Natal, Larissa
+      </h1>
+
+      <!-- Divisor clássico dourado com estrela -->
+      <div class="flex items-center justify-center gap-3 w-48 sm:w-64 mb-10 sm:mb-12" aria-hidden="true">
+        <span class="h-px flex-1 bg-gradient-to-r from-transparent to-[#D4AF37]/80"></span>
+        <svg class="w-5 h-5 text-[#E5C158]" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L14.3 9.2L21.5 11.5L14.3 13.8L12 21L9.7 13.8L2.5 11.5L9.7 9.2L12 2Z"/>
+        </svg>
+        <span class="h-px flex-1 bg-gradient-to-l from-transparent to-[#D4AF37]/80"></span>
+      </div>
+
+      <!-- Envelope Interativo -->
+      <div class="envelope-stage w-full flex justify-center mb-10">
+        <div id="envelope" class="envelope-wrapper" role="button" tabindex="0" aria-label="Abrir sua carta de Natal">
+          <div class="envelope-back">
+            <div class="envelope-liner"></div>
+          </div>
+
+          <div class="envelope-card-peek">
+            <p class="font-script text-3xl text-[#8B1E24] mb-1">Para Larissa</p>
+            <p class="font-serif-display text-xs tracking-[0.2em] uppercase text-[#6E563B]">Com todo o meu amor</p>
+          </div>
+
+          <div class="envelope-pocket">
+            <div class="pocket-left"></div>
+            <div class="pocket-right"></div>
+            <div class="pocket-bottom"></div>
+          </div>
+
+          <div class="envelope-flap">
+            <div class="flap-shape"></div>
+          </div>
+
+          <!-- Selo de Cera Dourado com "L" -->
+          <div class="wax-seal" aria-hidden="true">
+            <span class="font-script text-4xl text-[#5A3F09] leading-none mt-1 select-none drop-shadow-[0_1px_1px_rgba(255,245,200,0.65)]">L</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botão para Abrir -->
+      <button id="open-btn" type="button"
+        class="group relative inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-gradient-to-b from-[#9E242B] to-[#6E1419] border border-[#D4AF37]/70 text-[#FAF3E0] font-serif-display tracking-wider text-sm sm:text-base shadow-[0_10px_28px_rgba(0,0,0,0.45)] hover:shadow-[0_12px_34px_rgba(212,175,55,0.28)] hover:border-[#E5C158] active:scale-[0.98] transition-all duration-300">
+        <svg class="w-4 h-4 text-[#E5C158] transition-transform duration-300 group-hover:rotate-12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2L14.2 8.8L21 11L14.2 13.2L12 20L9.8 13.2L3 11L9.8 8.8L12 2Z"/>
+        </svg>
+        <span>Abrir sua carta de Natal</span>
+      </button>
+
+      <p class="mt-4 text-xs text-[#E5C158]/65 tracking-wide">
+        Clique no envelope ou no botão acima
+      </p>
+    </section>
+
+    <!-- TELA 2: A CARTA DE NATAL -->
+    <section id="letter-view" class="hidden-view w-full max-w-2xl">
+      <article class="parchment-paper p-3 sm:p-5 fade-in-up">
+        <div class="parchment-inner-border px-6 py-9 sm:px-12 sm:py-12">
+
+          <!-- Ramo de Natal minimalista no topo da carta -->
+          <div class="flex flex-col items-center mb-7">
+            <svg class="w-16 h-8 text-[#1E4738] mb-2" viewBox="0 0 80 32" fill="none" aria-hidden="true">
+              <path d="M40 16 C32 8, 18 6, 8 14 C16 20, 30 22, 40 16Z" fill="#1F4D3C"/>
+              <path d="M40 16 C48 8, 62 6, 72 14 C64 20, 50 22, 40 16Z" fill="#1F4D3C"/>
+              <path d="M40 16 C30 24, 18 26, 12 20" stroke="#183D30" stroke-width="1.2" opacity="0.7"/>
+              <path d="M40 16 C50 24, 62 26, 68 20" stroke="#183D30" stroke-width="1.2" opacity="0.7"/>
+              <circle cx="40" cy="14" r="3.6" fill="#8B1E24"/>
+              <circle cx="35.5" cy="18.2" r="3" fill="#A52A31"/>
+              <circle cx="44.5" cy="18.2" r="3" fill="#6E1419"/>
+            </svg>
+            <p class="font-serif-display text-[11px] uppercase tracking-[0.28em] text-[#8B1E24]/85">
+              Natal de 2026
+            </p>
+          </div>
+
+          <!-- Saudação -->
+          <h2 id="letter-salutation" class="editable font-script text-4xl sm:text-5xl text-[#8B1E24] mb-6 leading-snug">
+            Larissa,
+          </h2>
+
+          <!-- Corpo da Carta -->
+          <div id="letter-body" class="editable space-y-5 text-[15.5px] sm:text-[17px] leading-[1.88] text-[#2C2117] text-left">
+            <p>
+              Faz só três meses desde que a gente começou a conversar porque eu estava procurando uma tradução de <em class="italic">Persona 5</em> e você viu que eu jogava <em class="italic">Tales of Berseria</em> — e olha onde a gente foi parar. Acho engraçado pensar que um assunto tão aleatório de jogo acabou rendendo os melhores meses do meu ano.
+            </p>
+            <p>
+              Desde então, tudo com você tem sido muito leve, natural e divertido. Gosto demais de conversar sobre tudo com você — de <em class="italic">Final Fantasy</em> até qualquer coisa do dia a dia — e você tem um gosto excelente pra jogos. A cada dia eu me admiro mais pela pessoa por quem eu me apaixonei. E, principalmente, eu valorizo muito o fato de que, mesmo com toda a rotina barulhenta da sua casa, você sempre encontra um tempo pra mim. É por essas e outras que eu te amo tanto. E pode ter certeza: sempre que as coisas explodirem por aí na sua casa, eu vou estar aqui por você.
+            </p>
+            <p>
+              Neste Natal, o meu desejo é bem simples: que no próximo ano a gente continue junto, somando mais histórias, conversando sobre muita coisa boa e vivendo momentos legais lado a lado.
+            </p>
+            <p class="italic text-[#4E3A28]">
+              Feliz Natal, meu amor. Tô muito feliz de estar passando esse com você.
+            </p>
+          </div>
+
+          <!-- Divisor -->
+          <div class="flex items-center justify-center gap-3 my-8" aria-hidden="true">
+            <span class="h-px w-14 bg-[#D4AF37]/60"></span>
+            <span class="w-1.5 h-1.5 rotate-45 bg-[#8B1E24]/70"></span>
+            <span class="h-px w-14 bg-[#D4AF37]/60"></span>
+          </div>
+
+          <!-- Assinatura -->
+          <div class="text-right pr-1 sm:pr-4">
+            <p id="letter-closing" class="editable font-serif-display italic text-[#4E3A28] text-base sm:text-lg mb-1">
+              Com carinho,
+            </p>
+            <p id="letter-signature" class="editable font-script text-4xl sm:text-5xl text-[#8B1E24] leading-tight">
+              Vitor
+            </p>
+          </div>
+
+          <!-- Aviso discreto quando em modo de edição -->
+          <div id="edit-hint" class="hidden-view mt-8 p-3 rounded-lg bg-[#8B1E24]/10 border border-[#8B1E24]/25 text-center text-xs sm:text-sm text-[#6E1419]">
+            Modo de edição ativo: clique em qualquer parte do texto ou em <strong>[Seu Nome]</strong> para personalizar sua carta.
+          </div>
+        </div>
+      </article>
+
+      <!-- Botão para fechar novamente -->
+      <div class="mt-6 flex justify-center">
+        <button id="close-btn" type="button"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#112A22]/85 border border-[#D4AF37]/40 text-[#E5C158] text-xs sm:text-sm font-serif-display tracking-wide hover:bg-[#193C31] hover:border-[#E5C158] transition-all">
+          <span>Fechar e voltar ao envelope</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barra discreta de controles no canto inferior -->
+  <div class="fixed bottom-4 right-4 z-30 flex items-center gap-2">
+    <button id="toggle-lights-btn" type="button" title="Acender ou suavizar as luzes de Natal"
+      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0D201A]/80 backdrop-blur-md border border-[#D4AF37]/40 text-[#E5C158] text-xs font-serif-display tracking-wide shadow-lg hover:bg-[#193C31] transition-all">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2L14.2 8.8L21 11L14.2 13.2L12 20L9.8 13.2L3 11L9.8 8.8L12 2Z"/>
+      </svg>
+      <span id="lights-label" class="hidden sm:inline">Luzes: Acesas</span>
+    </button>
+
+    <button id="toggle-edit-btn" type="button"
+      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0D201A]/80 backdrop-blur-md border border-[#D4AF37]/40 text-[#FAF3E0] text-xs font-serif-display tracking-wide shadow-lg hover:bg-[#193C31] transition-all">
+      <svg class="w-3.5 h-3.5 text-[#E5C158]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 20h9"/>
+        <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
+      </svg>
+      <span id="edit-label">Personalizar texto</span>
+    </button>
+  </div>
+
+  <!-- Notificação sutil (Toast) -->
+  <div id="toast" class="fixed bottom-16 right-4 z-40 px-4 py-2.5 rounded-xl bg-[#FAF3E0] text-[#2C2117] border border-[#D4AF37] shadow-xl text-xs font-serif-display opacity-0 pointer-events-none translate-y-2 transition-all duration-300">
+    Alterações salvas localmente!
+  </div>
+
+  <script>
+    /* ================================
+     * 1. ANIMAÇÃO DE NEVE SUAVE (Canvas)
+     * ================================ */
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let snowflakes = [];
+    let snowIntensity = 1;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      createSnowflakes();
+    }
+
+    function createSnowflakes() {
+      const count = Math.min(Math.floor((window.innerWidth * window.innerHeight) / 14000), 95);
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        radius: Math.random() * 2.4 + 0.7,
+        speedY: Math.random() * 0.65 + 0.25,
+        speedX: Math.random() * 0.35 - 0.175,
+        opacity: Math.random() * 0.55 + 0.2,
+        wobble: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (const flake of snowflakes) {
+        flake.wobble += 0.012;
+        flake.y += flake.speedY * snowIntensity;
+        flake.x += flake.speedX + Math.sin(flake.wobble) * 0.25;
+
+        if (flake.y > canvas.height + 5) {
+          flake.y = -5;
+          flake.x = Math.random() * canvas.width;
+        }
+        if (flake.x > canvas.width + 5) flake.x = -5;
+        if (flake.x < -5) flake.x = canvas.width + 5;
+
+        ctx.beginPath();
+        ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(250, 243, 224, ${flake.opacity})`;
+        ctx.fill();
+      }
+
+      requestAnimationFrame(drawSnow);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = function () {
+      resizeCanvas();
+      drawSnow();
+      loadSavedLetter();
+    };
+
+    /* ================================
+     * 2. ABRIR / FECHAR O ENVELOPE
+     * ================================ */
+    const envelope = document.getElementById('envelope');
+    const openBtn = document.getElementById('open-btn');
+    const closeBtn = document.getElementById('close-btn');
+    const envelopeView = document.getElementById('envelope-view');
+    const letterView = document.getElementById('letter-view');
+
+    function createSparkles(originEl) {
+      const rect = originEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      for (let i = 0; i < 20; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'sparkle-particle';
+        const angle = (Math.PI * 2 * i) / 20 + (Math.random() * 0.2);
+        const distance = 60 + Math.random() * 95;
+        dot.style.left = `${cx}px`;
+        dot.style.top = `${cy}px`;
+        dot.style.setProperty('--tx', `${Math.cos(angle) * distance}px`);
+        dot.style.setProperty('--ty', `${Math.sin(angle) * distance}px`);
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 1100);
+      }
+    }
+
+    let isOpening = false;
+    function openLetter() {
+      if (isOpening) return;
+      isOpening = true;
+
+      createSparkles(envelope);
+      envelope.classList.add('opening');
+
+      setTimeout(() => {
+        envelopeView.style.opacity = '0';
+        envelopeView.style.transform = 'translateY(-16px)';
+      }, 900);
+
+      setTimeout(() => {
+        envelopeView.classList.add('hidden-view');
+        letterView.classList.remove('hidden-view');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        isOpening = false;
+      }, 1350);
+    }
+
+    function closeLetter() {
+      letterView.classList.add('hidden-view');
+      envelope.classList.remove('opening');
+      envelopeView.classList.remove('hidden-view');
+      envelopeView.style.opacity = '1';
+      envelopeView.style.transform = 'translateY(0)';
+    }
+
+    envelope.addEventListener('click', openLetter);
+    envelope.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openLetter();
+      }
+    });
+    openBtn.addEventListener('click', openLetter);
+    closeBtn.addEventListener('click', closeLetter);
+
+    /* ================================
+     * 3. LUZES DE NATAL
+     * ================================ */
+    const toggleLightsBtn = document.getElementById('toggle-lights-btn');
+    const lightsStrand = document.getElementById('lights-strand');
+    const lightsLabel = document.getElementById('lights-label');
+    let lightsOn = true;
+
+    toggleLightsBtn.addEventListener('click', () => {
+      lightsOn = !lightsOn;
+      lightsStrand.classList.toggle('dimmed', !lightsOn);
+      snowIntensity = lightsOn ? 1 : 0.45;
+      lightsLabel.textContent = lightsOn ? 'Luzes: Acesas' : 'Luzes: Suaves';
+    });
+
+    /* ================================
+     * 4. MODO DE EDIÇÃO PERSONALIZÁVEL
+     * ================================ */
+    const toggleEditBtn = document.getElementById('toggle-edit-btn');
+    const editLabel = document.getElementById('edit-label');
+    const editHint = document.getElementById('edit-hint');
+    const editableElements = document.querySelectorAll('.editable');
+    const toast = document.getElementById('toast');
+    let isEditing = false;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      toast.style.transform = 'translateY(0)';
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+      }, 2400);
+    }
+
+    function saveLetter() {
+      try {
+        const data = {
+          salutation: document.getElementById('letter-salutation').innerHTML,
+          body: document.getElementById('letter-body').innerHTML,
+          closing: document.getElementById('letter-closing').innerHTML,
+          signature: document.getElementById('letter-signature').innerHTML
+        };
+        localStorage.setItem('carta_natal_larissa', JSON.stringify(data));
+      } catch (err) {
+        console.warn('Não foi possível salvar localmente:', err);
+      }
+    }
+
+    function loadSavedLetter() {
+      try {
+        const raw = localStorage.getItem('carta_natal_larissa');
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.salutation) document.getElementById('letter-salutation').innerHTML = data.salutation;
+        if (data.body) document.getElementById('letter-body').innerHTML = data.body;
+        if (data.closing) document.getElementById('letter-closing').innerHTML = data.closing;
+        if (data.signature) document.getElementById('letter-signature').innerHTML = data.signature;
+      } catch (err) {
+        console.warn('Erro ao carregar carta salva:', err);
+      }
+    }
+
+    toggleEditBtn.addEventListener('click', () => {
+      // Se estiver no envelope, abre a carta para facilitar a edição
+      if (letterView.classList.contains('hidden-view')) {
+        envelopeView.classList.add('hidden-view');
+        letterView.classList.remove('hidden-view');
+      }
+
+      isEditing = !isEditing;
+      editableElements.forEach((el) => {
+        el.setAttribute('contenteditable', String(isEditing));
+      });
+      editHint.classList.toggle('hidden-view', !isEditing);
+      editLabel.textContent = isEditing ? 'Salvar texto' : 'Personalizar texto';
+
+      if (!isEditing) {
+        saveLetter();
+        showToast('Carta salva com sucesso!');
+      } else {
+        showToast('Clique no texto para editar.');
+      }
+    });
+  </script>
+</body>
+</html>
